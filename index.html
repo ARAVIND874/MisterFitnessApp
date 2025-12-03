@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title id="pageTitle">Mister Fitness - ஜிம் பதிவு & கட்டணங்கள்</title>
+<!-- Load Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* --- CUSTOM STYLES (Mobile-Optimized) --- */
+body { 
+    font-family: 'Inter', sans-serif; 
+    margin:0; 
+    padding:0; 
+    background:linear-gradient(135deg,#4facfe,#00f2fe); 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+header { 
+    text-align:center; 
+    padding:1rem; 
+    color:#fff; 
+    font-size:1.625rem; 
+    font-weight:bold; 
+    background-color: #1f2937; /* Darker header for contrast */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.container { 
+    /* Adaptive width and centered layout */
+    margin: 20px auto; 
+    padding: 1.5rem; 
+    border-radius: 0.75rem; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    width: 95%; /* Fluid width on mobile */
+    max-width: 600px; /* Max width for desktop readability */
+    flex-grow: 1; /* Allow content to push footer down if there was one */
+}
+
+.reg-display { 
+    padding: 10px; 
+    background: #e0f7fa; 
+    border: 1px dashed #00bcd4; 
+    border-radius: 6px; 
+    margin-bottom: 15px; 
+    text-align: center; 
+    font-weight: bold; 
+    font-size: 1.1em; 
+    color: #007bff;
+}
+
+/* Modal Styles */
+.modal { 
+    display:none; 
+    position:fixed; 
+    top:0; 
+    left:0; 
+    width:100%; 
+    height:100%; 
+    background:rgba(0,0,0,0.7); 
+    justify-content:center; 
+    align-items:center; 
+    z-index:1000; 
+    padding: 10px;
+}
+.modal-content { 
+    background:#fff; 
+    padding:20px; 
+    border-radius:12px; 
+    width:95%; /* Responsive width for modal */
+    max-width:600px; 
+    position:relative; 
+}
+
+img.member-photo { 
+    width:70px; 
+    height:70px; 
+    object-fit:cover; 
+    border-radius:50%; 
+    border: 3px solid #007bff; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Custom Message Box for Mobile */
+#messageBox {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    z-index: 2000;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    white-space: nowrap; /* Prevent long messages from wrapping too aggressively */
+}
+
+/* Hide utility */
+.hidden { display:none !important; }
+
+/* Table specific styling for responsiveness */
+#memberTable th, #feeTable th {
+    /* Ensure headers are visible and clear */
+    text-align: left;
+    white-space: nowrap; /* Prevent headers from wrapping */
+    font-size: 0.85rem;
+}
+#memberTable td, #feeTable td {
+    /* Smaller font for data cells on mobile */
+    font-size: 0.8rem;
+    padding: 0.75rem 0.5rem;
+    white-space: nowrap;
+}
+
+.action-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+</style>
+</head>
+<body class="selection:bg-blue-200">
+
+<header>Mister Fitness 🏋️</header>
+<div class="language absolute top-4 right-5 cursor-pointer text-3xl text-white drop-shadow-lg" onclick="toggleLanguage()">🌐</div>
+
+<!-- Custom Message Box (Replaces alert()) -->
+<div id="messageBox" class="hidden"></div>
+
+
+<!-- Login Page Container (Tailwind classes for structure) -->
+<div class="container bg-white mx-auto shadow-2xl" id="loginPage">
+    <h2 id="loginTitle" class="text-center text-2xl font-bold text-blue-600 mb-6 border-b-2 border-blue-400 pb-2">🔐 உள்நுழைவு</h2>
+    
+    <div class="mb-4">
+        <input type="text" id="username" placeholder="பயனர் பெயர்" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+    </div>
+    <div class="mb-6">
+        <input type="password" id="password" placeholder="கடவுச்சொல்" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+    </div>
+    
+    <button onclick="login()" id="loginBtn" class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-200 active:scale-[0.99] shadow-md">உள்நுழை</button>
+</div>
+
+<!-- Member Registration Page Container (Tailwind classes for structure) -->
+<div class="container bg-white mx-auto shadow-2xl hidden" id="memberPage">
+    <h2 id="memberTitle" class="text-center text-2xl font-bold text-blue-600 mb-6 border-b-2 border-blue-400 pb-2">👤 உறுப்பினர் பதிவு</h2>
+    
+    <input type="hidden" id="editId">
+
+    <!-- Display for the generated registration number -->
+    <div id="regNoDisplay" class="reg-display hidden"></div>
+    
+    <!-- Input Fields (Responsive Grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="text" id="name" placeholder="பெயர்" class="p-3 border border-gray-300 rounded-lg">
+        <input type="number" id="age" placeholder="வயது" class="p-3 border border-gray-300 rounded-lg">
+        <input type="text" id="mobile" placeholder="கைபேசி எண்" class="p-3 border border-gray-300 rounded-lg">
+        <input type="email" id="email" placeholder="மின்னஞ்சல்" class="p-3 border border-gray-300 rounded-lg">
+    </div>
+    
+    <input type="text" id="address" placeholder="முகவரி" class="w-full p-3 border border-gray-300 rounded-lg mt-4">
+    <input type="text" id="aadhaar" placeholder="ஆதார் எண்" class="w-full p-3 border border-gray-300 rounded-lg mt-4">
+
+    <!-- Plan and Date (Responsive Grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div>
+            <label for="plan" id="planLabel" class="block text-sm font-semibold text-gray-700 mb-1">உறுப்பினர் திட்டம்:</label>
+            <select id="plan" class="w-full p-3 border border-gray-300 rounded-lg"></select>
+        </div>
+        <div>
+            <label for="startDate" id="startDateLabel" class="block text-sm font-semibold text-gray-700 mb-1">சேர்க்கை தேதி:</label>
+            <input type="date" id="startDate" class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+    </div>
+
+    <!-- Medical and Fees Status (Responsive Grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div>
+            <label id="medicalLabel" class="block text-sm font-semibold text-gray-700 mb-1">மருத்துவ பிரச்சினைகள்:</label>
+            <select id="medical" class="w-full p-3 border border-gray-300 rounded-lg">
+                <!-- Options populated by JS for translation -->
+            </select>
+        </div>
+        <!-- Fee Status is now handled by Expiry Date Check and Fee Update Modal
+        The feesStatus and paymentMethod inputs below are not used for initial registration but are kept for reference or initial state setting.
+        New members are registered as "Not Paid" until the first payment via fee update modal.
+        -->
+        <div>
+            <label id="feesLabel" class="block text-sm font-semibold text-gray-700 mb-1">கட்டணத்தின் ஆரம்ப நிலை:</label>
+            <select id="feesStatus" class="w-full p-3 border border-gray-300 rounded-lg">
+                <!-- Options populated by JS for translation -->
+            </select>
+        </div>
+    </div>
+    
+    <textarea id="medicalDetails" placeholder="ஆம் என்றால், குறிப்பிட்டு எழுதவும்" style="min-height: 80px;" class="w-full p-3 border border-gray-300 rounded-lg mt-4"></textarea>
+    
+    <!-- Payment Method and Photo (Responsive Grid) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <div>
+            <label for="paymentMethod" id="paymentMethodLabel" class="block text-sm font-semibold text-gray-700 mb-1">கட்டண முறை (ஆரம்பம்):</label>
+            <select id="paymentMethod" class="w-full p-3 border border-gray-300 rounded-lg"></select>
+        </div>
+        <div>
+            <label id="photoLabel" class="block text-sm font-semibold text-gray-700 mb-1">உறுப்பினர் புகைப்படம்:</label>
+            <input type="file" id="photo" accept="image/*" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        </div>
+    </div>
+
+    <button onclick="registerMember()" id="registerBtn" class="w-full py-3 mt-6 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition duration-200 active:scale-[0.99] shadow-md">பதிவு</button>
+    <button class="logout w-full py-3 mt-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition duration-200 active:scale-[0.99] shadow-md" onclick="logout()" id="logoutBtn">வெளியேறு</button>
+</div>
+
+<!-- Admin Pages -->
+<div class="container bg-white mx-auto shadow-2xl hidden" id="adminPage">
+    <h2 id="adminTitle" class="text-center text-2xl font-bold text-blue-600 mb-6 border-b-2 border-blue-400 pb-2">📋 உறுப்பினர் பதிவுகள்</h2>
+    <button onclick="document.getElementById('adminPage').classList.add('hidden'); document.getElementById('memberPage').classList.remove('hidden'); clearForm();" class="w-full py-2 mb-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-200 active:scale-[0.99] shadow-md">+ புதிய உறுப்பினர்</button>
+    
+    <!-- Search Bar for Member Records -->
+    <div class="mb-4 relative">
+        <input type="text" id="memberSearchInput" onkeyup="loadMembers()" placeholder="Reg.No, பெயர் அல்லது மொபைல் மூலம் தேடு" class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+        <!-- Search Icon SVG -->
+        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+    </div>
+    
+    <!-- Table Wrapper for Mobile Responsiveness -->
+    <div class="overflow-x-auto">
+        <table id="memberTable" class="min-w-full divide-y divide-gray-200 rounded-lg shadow-lg"></table>
+    </div>
+    <button onclick="gotoFeePage()" id="feeBtn" class="w-full py-3 mt-4 bg-yellow-400 text-gray-900 font-semibold rounded-lg hover:bg-yellow-500 transition duration-200 active:scale-[0.99] shadow-md">💵 கட்டணங்கள்</button>
+    <button class="logout w-full py-3 mt-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition duration-200 active:scale-[0.99] shadow-md" onclick="logout()" id="logoutBtn2">வெளியேறு</button>
+</div>
+
+<div class="container bg-white mx-auto shadow-2xl hidden" id="feePage">
+    <h2 id="feeTitle" class="text-center text-2xl font-bold text-blue-600 mb-6 border-b-2 border-blue-400 pb-2">💵 கட்டண விவரங்கள்</h2>
+    
+    <!-- Search Bar for Fee Details -->
+    <div class="mb-4 relative">
+        <input type="text" id="feeSearchInput" onkeyup="loadMembers()" placeholder="Reg.No, பெயர் அல்லது மொபைல் மூலம் தேடு" class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+        <!-- Search Icon SVG -->
+        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+    </div>
+    
+    <!-- Table Wrapper for Mobile Responsiveness -->
+    <div class="overflow-x-auto">
+        <table id="feeTable" class="min-w-full divide-y divide-gray-200 rounded-lg shadow-lg"></table>
+    </div>
+    <button onclick="backToAdmin()" id="backBtn" class="w-full py-3 mt-4 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition duration-200 active:scale-[0.99] shadow-md">🔙 பின்</button>
+</div>
+
+<!-- Member Details Modal -->
+<div class="modal" id="memberModal">
+<div class="modal-content">
+<button class="close-btn bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md absolute top-3 right-3 transition duration-150" onclick="closeModal('memberModal')">Close</button>
+<h3 id="modalTitle" class="text-center text-xl font-bold text-gray-800 mt-2 mb-4">Member Details</h3>
+<img id="modalPhoto" class="member-photo mx-auto" src="" alt="Member Photo" onerror="this.onerror=null;this.src='https://placehold.co/70x70/cccccc/333333?text=N/A';" />
+<div class="overflow-x-auto mt-4">
+    <table id="detailTable" class="min-w-full divide-y divide-gray-200"></table>
+</div>
+</div>
+</div>
+
+<!-- Fee Update Modal (NEW) -->
+<div class="modal" id="feeUpdateModal">
+    <div class="modal-content">
+        <button class="close-btn bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md absolute top-3 right-3 transition duration-150" onclick="closeModal('feeUpdateModal')">Close</button>
+        <h3 id="feeModalTitle" class="text-center text-xl font-bold text-gray-800 mt-2 mb-4">கட்டணம் புதுப்பித்தல்</h3>
+        
+        <input type="hidden" id="feeMemberId">
+        <p id="feeMemberName" class="text-lg font-semibold mb-1 text-blue-600 text-center"></p>
+        <p id="feeMemberPlan" class="text-sm text-gray-700 mb-4 text-center"></p>
+
+        <div class="space-y-4">
+            <div>
+                <label for="feeAmount" id="feeAmountLabel" class="block text-sm font-semibold text-gray-700 mb-1">கட்டணத் தொகை (Amount):</label>
+                <input type="number" id="feeAmount" placeholder="₹ 0.00" class="w-full p-3 border border-gray-300 rounded-lg">
+            </div>
+            <div>
+                <label for="feePlanDuration" id="feeDurationLabel" class="block text-sm font-semibold text-gray-700 mb-1">கால அளவு:</label>
+                <select id="feePlanDuration" class="w-full p-3 border border-gray-300 rounded-lg">
+                    <!-- Options populated by JS for translation -->
+                </select>
+            </div>
+            <div>
+                <label for="feePaymentMethod" id="feePaymentMethodLabel" class="block text-sm font-semibold text-gray-700 mb-1">கட்டண முறை:</label>
+                <select id="feePaymentMethod" class="w-full p-3 border border-gray-300 rounded-lg"></select>
+            </div>
+        </div>
+
+        <button onclick="saveFeeUpdate()" id="saveFeeBtn" class="w-full py-3 mt-6 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition duration-200 active:scale-[0.99] shadow-md">கட்டணம் செலுத்துதலைச் சேமி</button>
+
+        <h4 class="text-md font-bold text-gray-800 mt-6 mb-2 border-t pt-4" id="historyTitle">வரலாறு</h4>
+        <div class="max-h-40 overflow-y-auto border p-2 rounded-lg bg-gray-50">
+            <ul id="feeHistoryList" class="list-none space-y-1"></ul>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// Global variables
+let users={"admin":"1234","member":"1234"};
+let role="";
+let members=[];
+let lang="ta";
+let messageTimeout = null;
+
+// --- UTILITY FUNCTIONS ---
+
+/**
+ * Displays a custom message box instead of alert().
+ * @param {string} msg 
+ */
+function displayMessage(msg) {
+    clearTimeout(messageTimeout);
+    const messageBox = document.getElementById('messageBox');
+    messageBox.textContent = msg;
+    messageBox.classList.remove('hidden');
+    messageBox.style.opacity = 1;
+    messageTimeout = setTimeout(() => {
+        messageBox.style.opacity = 0;
+        setTimeout(() => messageBox.classList.add('hidden'), 300);
+    }, 3000);
+}
+
+// Close Modal
+function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+// Navigate to Fee Page
+function gotoFeePage() {
+    document.getElementById('adminPage').classList.add('hidden');
+    document.getElementById('feePage').classList.remove('hidden');
+    document.getElementById('feeSearchInput').value = ''; 
+    loadMembers();
+}
+
+// Navigate back to Admin Page
+function backToAdmin() {
+    document.getElementById('feePage').classList.add('hidden');
+    document.getElementById('adminPage').classList.remove('hidden');
+    document.getElementById('memberSearchInput').value = '';
+    loadMembers();
+}
+
+// --- REGISTRATION NUMBER LOGIC (Sequential CXXX) ---
+
+/**
+ * Generates the next unique Registration Number (CXXX) sequentially.
+ */
+function generateRegNo(dateString) {
+    const date = new Date(dateString);
+    if (isNaN(date) || dateString === "") {
+        displayMessage(lang === "ta" ? "⚠️ சேர்க்கை தேதி செல்லுபடியாகவில்லை. பதிவு செய்வதற்கு முன் சேர்க்கை தேதியைத் தேர்ந்தெடுக்கவும்." : "⚠️ Joining Date is not valid. Please select a Joining Date before registering.");
+        return null;
+    }
+    
+    // DD/MM format
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    
+    // Find the highest existing C number
+    members = JSON.parse(localStorage.getItem("members")) || [];
+    let maxCNumber = 100; // Start C sequence at 101
+
+    members.forEach(m => {
+        const regParts = m.regNo.split('/');
+        if (regParts.length === 3 && regParts[2].startsWith('C')) {
+            const currentC = parseInt(regParts[2].substring(1));
+            if (!isNaN(currentC) && currentC > maxCNumber) {
+                maxCNumber = currentC;
+            }
+        }
+    });
+
+    const nextCNumber = maxCNumber + 1;
+    const cString = `C${nextCNumber}`;
+
+    return `${dd}/${mm}/${cString}`;
+}
+
+// --- LANGUAGE/TRANSLATION LOGIC ---
+
+const planOptions = [
+    { ta: "மாதம் - ₹400", en: "Monthly - ₹400", value: "Monthly" },
+    { ta: "காலாண்டு - ₹1200", en: "Quarterly - ₹1200", value: "Quarterly" },
+    { ta: "வருடம் - ₹4800", en: "Annual - ₹4800", value: "Annual" },
+];
+
+const paymentMethods = [
+    { ta: "பணம் (Cash)", en: "Cash", value: "Cash" },
+    { ta: "GPay", en: "GPay", value: "GPay" },
+    { ta: "அட்டை (Card)", en: "Card", value: "Card" },
+];
+
+// Function to update dropdown options based on current language
+function updateSelectOptions() {
+    // 1. Plan Options (Registration Page)
+    const planSelect = document.getElementById('plan');
+    const selectedPlan = planSelect.value;
+    planSelect.innerHTML = `<option value="">${lang === "ta" ? "உறுப்பினர் திட்டம்" : "Membership Plan"}</option>`;
+    planOptions.forEach(plan => {
+        const option = document.createElement('option');
+        // Display includes price for clarity in registration form
+        option.value = plan.value; 
+        option.textContent = lang === "ta" ? plan.ta : plan.en;
+        if (plan.value === selectedPlan) option.selected = true;
+        planSelect.appendChild(option);
+    });
+
+    // 2. Medical Options
+    const medicalSelect = document.getElementById('medical');
+    const selectedMedical = medicalSelect.value;
+    medicalSelect.innerHTML = `
+        <option value="No">${lang === "ta" ? "இல்லை" : "No"}</option>
+        <option value="Yes">${lang === "ta" ? "ஆம்" : "Yes"}</option>
+    `;
+    if (selectedMedical) medicalSelect.value = selectedMedical;
+
+
+    // 3. Fees Status Options (Registration Page - Initial State)
+    const feesSelect = document.getElementById('feesStatus');
+    const selectedFees = feesSelect.value;
+    feesSelect.innerHTML = `
+        <option value="Not Paid">${lang === "ta" ? "கட்டப்படவில்லை" : "Not Paid"}</option>
+        <option value="Paid">${lang === "ta" ? "கட்டப்பட்டது" : "Paid"}</option>
+    `;
+    if (selectedFees) feesSelect.value = selectedFees;
+
+    // 4. Payment Method Options (Registration Page - Initial Method)
+    const paymentMethodSelect = document.getElementById('paymentMethod');
+    const selectedMethod = paymentMethodSelect.value;
+    paymentMethodSelect.innerHTML = `<option value="">${lang === "ta" ? "கட்டண முறை தேர்வு" : "Select Payment Method"}</option>`;
+    paymentMethods.forEach(method => {
+        const option = document.createElement('option');
+        option.value = method.value;
+        option.textContent = lang === "ta" ? method.ta : method.en;
+        if (method.value === selectedMethod) option.selected = true;
+        paymentMethodSelect.appendChild(option);
+    });
+
+    // 5. Fee Update Modal - Plan Duration Options (Use same plans but only duration value)
+    const feeDurationSelect = document.getElementById('feePlanDuration');
+    const selectedFeeDuration = feeDurationSelect.value;
+    feeDurationSelect.innerHTML = `<option value="">${lang === "ta" ? "கால அளவைத் தேர்வுசெய்" : "Select Duration"}</option>`;
+    planOptions.forEach(plan => {
+        const option = document.createElement('option');
+        option.value = plan.value;
+        option.textContent = lang === "ta" ? plan.ta : plan.en;
+        if (plan.value === selectedFeeDuration) option.selected = true;
+        feeDurationSelect.appendChild(option);
+    });
+
+    // 6. Fee Update Modal - Payment Method Options
+    const feePaymentMethodSelect = document.getElementById('feePaymentMethod');
+    const selectedFeeMethod = feePaymentMethodSelect.value;
+    feePaymentMethodSelect.innerHTML = `<option value="">${lang === "ta" ? "கட்டண முறை தேர்வு" : "Select Payment Method"}</option>`;
+    paymentMethods.forEach(method => {
+        const option = document.createElement('option');
+        option.value = method.value;
+        option.textContent = lang === "ta" ? method.ta : method.en;
+        if (method.value === selectedFeeMethod) option.selected = true;
+        feePaymentMethodSelect.appendChild(option);
+    });
+}
+
+// Update language for placeholders and buttons
+function updateLanguage(){
+    // Update Select Options (must be done first)
+    updateSelectOptions();
+
+    // Update Titles & Buttons
+    document.getElementById("pageTitle").innerText = (lang=="ta")?"Mister Fitness - ஜிம் பதிவு & கட்டணங்கள்":"Mister Fitness - Gym Registration & Fees";
+    document.getElementById("loginTitle").innerText = (lang=="ta")?"🔐 உள்நுழைவு":"🔐 Login";
+    document.getElementById("loginBtn").innerText = (lang=="ta")?"உள்நுழை":"Login";
+    document.getElementById("memberTitle").innerText = (lang=="ta")?"👤 உறுப்பினர் பதிவு":"👤 Member Registration";
+    
+    // Check if in edit mode to set button text
+    const registerBtn = document.getElementById("registerBtn");
+    registerBtn.innerText = document.getElementById("editId").value ? (lang === "ta" ? "புதுப்பிக்க" : "Update") : (lang === "ta" ? "பதிவு" : "Register");
+
+    document.getElementById("adminTitle").innerText = (lang=="ta")?"📋 உறுப்பினர் பதிவுகள்":"📋 Member Records";
+    document.getElementById("feeTitle").innerText = (lang=="ta")?"💵 கட்டண விவரங்கள்":"💵 Fee Details";
+    document.getElementById("backBtn").innerText = (lang=="ta"?"🔙 பின்":"🔙 Back");
+    document.getElementById("feeBtn").innerText = (lang=="ta"?"💵 கட்டணங்கள்":"💵 Fees");
+    document.getElementById("modalTitle").innerText = (lang=="ta"?"உறுப்பினர் விவரங்கள்":"Member Details");
+    document.getElementById("feeModalTitle").innerText = (lang=="ta"?"கட்டணம் புதுப்பித்தல்":"Fee Update");
+    document.getElementById("saveFeeBtn").innerText = (lang=="ta"?"கட்டணம் செலுத்துதலைச் சேமி":"Save Payment");
+    document.getElementById("historyTitle").innerText = (lang=="ta"?"வரலாறு":"History");
+
+    document.querySelectorAll(".logout").forEach(b=>b.innerText=(lang=="ta")?"வெளியேறு":"Logout");
+    
+    const newMemberButton = document.querySelector('#adminPage button:nth-child(2)');
+    if (newMemberButton) {
+        newMemberButton.innerText = (lang=="ta")?"+ புதிய உறுப்பினர்":"+ New Member";
+    }
+    
+    document.querySelectorAll('.close-btn').forEach(b=>b.innerText=(lang=="ta")?"மூடு":"Close");
+
+    // Update Placeholders & Labels
+    document.getElementById("username").placeholder = (lang=="ta")?"பயனர் பெயர்":"Username";
+    document.getElementById("password").placeholder = (lang=="ta")?"கடவுச்சொல்":"Password";
+    document.getElementById("name").placeholder = (lang=="ta")?"பெயர்":"Name";
+    document.getElementById("age").placeholder = (lang=="ta")?"வயது":"Age";
+    document.getElementById("mobile").placeholder = (lang=="ta")?"கைபேசி எண்":"Mobile";
+    document.getElementById("email").placeholder = (lang=="ta")?"மின்னஞ்சல்":"Email";
+    document.getElementById("address").placeholder = (lang=="ta")?"முகவரி":"Address";
+    document.getElementById("aadhaar").placeholder = (lang=="ta")?"ஆதார் எண்":"Aadhaar No";
+    document.getElementById("startDateLabel").innerText = (lang=="ta")?"சேர்க்கை தேதி:":"Joining Date:";
+    document.getElementById("planLabel").innerText = (lang=="ta")?"உறுப்பினர் திட்டம்:":"Membership Plan:";
+    document.getElementById("medicalLabel").innerText = (lang=="ta")?"மருத்துவ பிரச்சினைகள்:":"Medical Issues:";
+    document.getElementById("medicalDetails").placeholder = (lang=="ta")?"ஆம் என்றால், குறிப்பிட்டு எழுதவும்":"If yes, specify details";
+    document.getElementById("feesLabel").innerText = (lang=="ta")?"கட்டணத்தின் ஆரம்ப நிலை:":"Initial Fees Status:";
+    document.getElementById("paymentMethodLabel").innerText = (lang=="ta")?"கட்டண முறை (ஆரம்பம்):":"Payment Method (Initial):"; 
+    document.getElementById("photoLabel").innerText = (lang=="ta")?"உறுப்பினர் புகைப்படம்:":"Member Photo:";
+
+    document.getElementById("feeAmountLabel").innerText = (lang=="ta")?"கட்டணத் தொகை (Amount):":"Fee Amount:";
+    document.getElementById("feeDurationLabel").innerText = (lang=="ta")?"கால அளவு:":"Duration:";
+    document.getElementById("feePaymentMethodLabel").innerText = (lang=="ta")?"கட்டண முறை:":"Payment Method:";
+    
+    const searchPlaceholder = (lang=="ta")?"Reg.No, பெயர் அல்லது மொபைல் மூலம் தேடு":"Search by Reg.No, Name, or Mobile";
+    document.getElementById("memberSearchInput").placeholder = searchPlaceholder;
+    document.getElementById("feeSearchInput").placeholder = searchPlaceholder;
+
+
+    // Reload the tables to update column headers
+    loadMembers();
+}
+
+// Language toggle
+function toggleLanguage(){ 
+    lang = (lang=="ta") ? "en" : "ta"; 
+    updateLanguage(); 
+}
+
+
+// --- CORE FUNCTIONALITY ---
+
+// Login
+function login(){
+    let u=document.getElementById("username").value;
+    let p=document.getElementById("password").value;
+    if(users[u] && users[u]===p){
+        role=u;
+        document.getElementById("loginPage").classList.add("hidden");
+        if(u=="admin") document.getElementById("adminPage").classList.remove("hidden");
+        else document.getElementById("memberPage").classList.remove("hidden"); 
+        loadMembers();
+    } else { 
+        displayMessage(lang=="ta"?"❌ தவறான பயனர் பெயர் அல்லது கடவுச்சொல்!":"❌ Invalid credentials!"); 
+    }
+}
+
+// Logout
+function logout(){
+    role="";
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("memberPage").classList.add("hidden");
+    document.getElementById("adminPage").classList.add("hidden");
+    document.getElementById("feePage").classList.add("hidden");
+    closeModal('memberModal');
+    closeModal('feeUpdateModal');
+    clearForm();
+    document.getElementById("regNoDisplay").classList.add("hidden");
+}
+
+/**
+ * Calculates the new expiry date based on the current expiry/start date and plan duration.
+ * @param {string} dateString - The date to start calculation from (YYYY-MM-DD).
+ * @param {string} duration - 'Monthly', 'Quarterly', 'Annual'.
+ * @returns {string} New expiry date (YYYY-MM-DD).
+ */
+function calculateExpiryDate(dateString, duration) {
+    let date = new Date(dateString + 'T00:00:00'); // Ensure date is treated as UTC midnight to avoid timezone issues
+    let months = 0;
+
+    if (duration === "Monthly") months = 1;
+    else if (duration === "Quarterly") months = 3;
+    else if (duration === "Annual") months = 12;
+    else return dateString; 
+
+    date.setMonth(date.getMonth() + months);
+    
+    // Convert back to YYYY-MM-DD string
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Checks if the plan has expired and updates feesPaid status to "Plan Time Over".
+ * @param {Object} member
+ * @returns {boolean} True if status changed, false otherwise.
+ */
+function checkAndResetFees(member) {
+    const today = new Date().toISOString().split('T')[0];
+    const expiryDate = member.currentExpiryDate;
+    let statusChanged = false;
+
+    // Check if member has an expiry date and if it's passed
+    if (expiryDate && expiryDate < today) {
+        const newStatus = lang === "ta" ? "திட்ட நேரம் முடிந்தது" : "Plan Time Over";
+        if (member.feesPaid !== newStatus) {
+            member.feesPaid = newStatus;
+            statusChanged = true;
+        }
+    } else if (expiryDate >= today) {
+        // Ensure status is 'Paid' if there is a valid future expiry date
+        const paidStatus = lang === "ta" ? "கட்டப்பட்டது" : "Paid";
+         if (member.feesPaid.includes("Paid") === false && member.feesPaid.includes("கட்டப்பட்டது") === false) {
+             member.feesPaid = paidStatus;
+             statusChanged = true;
+         }
+    }
+    
+    return statusChanged; 
+}
+
+
+// Register or Update Member
+function registerMember(){
+    const file = document.getElementById("photo").files[0];
+    const reader = new FileReader();
+    let editId = document.getElementById("editId").value;
+    let memberData;
+
+    // Determine if photo data needs to be loaded or kept
+    const handleMemberData = (photoBase64) => {
+        
+        let existingMember = members.find(m => m.id == editId);
+        
+        // 1. Determine Reg. No
+        let newRegNo = "";
+        if (!editId) {
+            newRegNo = generateRegNo(document.getElementById("startDate").value);
+            if (!newRegNo) return; 
+        }
+
+        // 2. Initialise/Update Member Data
+        memberData = {
+            id: editId ? parseInt(editId) : Date.now(),
+            regNo: editId ? existingMember.regNo : newRegNo,
+            name: document.getElementById("name").value,
+            age: document.getElementById("age").value,
+            mobile: document.getElementById("mobile").value,
+            email: document.getElementById("email").value,
+            address: document.getElementById("address").value,
+            aadhaar: document.getElementById("aadhaar").value,
+            plan: document.getElementById("plan").value,
+            date: document.getElementById("startDate").value, // Joining Date
+            medical: document.getElementById("medical").value,
+            medicalDetails: document.getElementById("medicalDetails").value,
+            // Fees & Expiry Initialization (New fields)
+            feesPaid: document.getElementById("feesStatus").value,
+            currentExpiryDate: existingMember ? existingMember.currentExpiryDate : null, // Initial expiry is null/not set until first payment
+            feesHistory: existingMember ? existingMember.feesHistory : [], // New members start with empty history
+            // Initial Payment method (optional for registration)
+            initialPaymentMethod: document.getElementById("paymentMethod").value || "Not Specified",
+            photo: photoBase64 
+        };
+
+        // --- VALIDATION ---
+        if(!memberData.regNo || !memberData.name || !memberData.plan || !memberData.date || !memberData.mobile){ 
+            displayMessage(lang=="ta"?"⚠️ பெயர், கைபேசி எண், திட்டம் மற்றும் சேர்க்கை தேதி போன்ற அத்தியாவசிய பகுதிகளை நிரப்பவும்!":"⚠️ Fill essential fields like Name, Mobile, Plan, and Joining Date!"); 
+            return; 
+        }
+        
+        // Load existing members from local storage
+        members=JSON.parse(localStorage.getItem("members"))||[];
+        let updated = false;
+
+        if(editId){
+            members = members.map(m=> {
+                if(m.id == editId) {
+                    updated = true;
+                    return memberData;
+                }
+                return m;
+            });
+        } else { 
+            members.push(memberData); 
+        }
+        
+        localStorage.setItem("members",JSON.stringify(members));
+        
+        // Show the generated ID only for new registration
+        if (!editId) {
+              const regDisplay = document.getElementById("regNoDisplay");
+              regDisplay.innerHTML = `${lang === "ta" ? "புதிய பதிவு எண்" : "New Reg. No"}: <strong>${memberData.regNo}</strong>`;
+              regDisplay.classList.remove("hidden");
+        }
+
+        clearForm();
+        displayMessage(lang=="ta"?"✅ உறுப்பினர் பதிவு செய்யப்பட்டது":"✅ Member Registered/Updated");
+        loadMembers();
+        
+        // After registration/update, send them to the admin page
+        document.getElementById("memberPage").classList.add("hidden");
+        document.getElementById("adminPage").classList.remove("hidden");
+    };
+
+    // Photo handling logic
+    if(file){
+        if (file.size > 2097152) { // 2MB limit
+            displayMessage(lang=="ta"?"⚠️ புகைப்படம் 2MB க்கும் குறைவாக இருக்க வேண்டும்.":"⚠️ Photo must be less than 2MB.");
+            return;
+        }
+        reader.onload = (e) => handleMemberData(e.target.result);
+        reader.readAsDataURL(file);
+    }
+    else {
+        // Use existing photo data for update or placeholder for new registration
+        if(editId){
+            let existing=members.find(m=>m.id==editId);
+            handleMemberData(existing ? existing.photo : 'https://placehold.co/70x70/cccccc/333333?text=N/A');
+        } else {
+            handleMemberData('https://placehold.co/70x70/cccccc/333333?text=N/A'); 
+        }
+    }
+}
+
+// Edit Member
+function editMember(id){
+    let m=members.find(x=>x.id==id);
+    if(!m) return;
+    
+    document.getElementById("regNoDisplay").classList.add("hidden");
+    
+    document.getElementById("editId").value=m.id;
+    document.getElementById("name").value=m.name;
+    document.getElementById("age").value=m.age;
+    document.getElementById("mobile").value=m.mobile;
+    document.getElementById("email").value=m.email;
+    document.getElementById("address").value=m.address;
+    document.getElementById("aadhaar").value=m.aadhaar;
+    
+    updateSelectOptions(); // Ensure select options are re-rendered based on language before setting value
+    
+    document.getElementById("plan").value=m.plan;
+    document.getElementById("startDate").value=m.date;
+    document.getElementById("medical").value=m.medical;
+    document.getElementById("medicalDetails").value=m.medicalDetails;
+    // Set initial values (these are mostly ignored on update unless needed for display)
+    document.getElementById("feesStatus").value=m.feesPaid.includes("Paid") || m.feesPaid.includes("கட்டப்பட்டது") ? "Paid" : "Not Paid";
+    document.getElementById("paymentMethod").value=m.initialPaymentMethod || ""; 
+    
+    document.getElementById("memberPage").classList.remove("hidden");
+    document.getElementById("adminPage").classList.add("hidden");
+    document.getElementById("registerBtn").innerText = lang === "ta" ? "புதுப்பிக்க" : "Update";
+
+    window.scrollTo(0,0);
+}
+
+// Remove Member
+function removeMember(id) {
+    if (confirm(lang === "ta" ? "உறுப்பினர் பதிவை நீக்க விரும்புகிறீர்களா? (OK/Cancel)" : "Are you sure you want to delete this member record? (OK/Cancel)")) {
+        members = members.filter(m => m.id !== id);
+        localStorage.setItem("members", JSON.stringify(members));
+        displayMessage(lang === "ta" ? "🗑️ உறுப்பினர் பதிவு நீக்கப்பட்டது" : "🗑️ Member record deleted");
+        loadMembers();
+    }
+}
+
+
+// Clear Form
+function clearForm(){
+    document.getElementById("editId").value="";
+    ["name","age","mobile","email","address","aadhaar","startDate","medicalDetails"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("photo").value = null; // Clear file input
+    document.getElementById("medical").value="No"; // Reset default
+    document.getElementById("feesStatus").value="Not Paid"; // Reset default
+    document.getElementById("paymentMethod").value=""; // Reset default
+    document.getElementById("registerBtn").innerText = lang === "ta" ? "பதிவு" : "Register";
+    document.getElementById("regNoDisplay").classList.add("hidden"); // Hide RegNo display
+    updateSelectOptions(); 
+}
+
+// Display Member Details in Modal
+function showMember(id) {
+    const m = members.find(x => x.id === id);
+    if (!m) return;
+
+    const detailTable = document.getElementById('detailTable');
+    const modalPhoto = document.getElementById('modalPhoto');
+    const expiryText = m.currentExpiryDate || (lang === "ta" ? "கட்டணம் செலுத்தப்படவில்லை" : "Fee Not Paid");
+    const statusText = m.feesPaid;
+    const statusColor = statusText.includes(lang === "ta" ? "கட்டப்பட்டது" : "Paid") ? 'green' : (statusText.includes("Time Over") || statusText.includes("முடிந்தது") ? 'orange' : 'red');
+
+    const getLabel = (key) => {
+        const labels = {
+            'regNo': 'Reg. No', 'name': lang === "ta" ? "பெயர்" : "Name", 'age': lang === "ta" ? "வயது" : "Age",
+            'mobile': lang === "ta" ? "கைபேசி எண்" : "Mobile", 'email': lang === "ta" ? "மின்னஞ்சல்" : "Email",
+            'address': lang === "ta" ? "முகவரி" : "Address", 'aadhaar': lang === "ta" ? "ஆதார் எண்" : "Aadhaar No",
+            'plan': lang === "ta" ? "திட்டம்" : "Plan", 'date': lang === "ta" ? "சேர்க்கை தேதி" : "Joining Date",
+            'medical': lang === "ta" ? "மருத்துவ பிரச்சினைகள்" : "Medical Issues",
+            'medicalDetails': lang === "ta" ? "மருத்துவ விவரங்கள்" : "Medical Details",
+            'currentExpiryDate': lang === "ta" ? "காலாவதி தேதி" : "Expiry Date",
+            'feesPaid': lang === "ta" ? "கட்டண நிலை" : "Fees Status",
+            'initialPaymentMethod': lang === "ta" ? "ஆரம்ப கட்டண முறை" : "Initial Payment Method"
+        };
+        return labels[key] || key;
+    };
+
+    const tableContent = `
+        <thead class="bg-gray-50"><tr><th class="px-4 py-2">${lang === "ta" ? "விவரம்" : "Detail"}</th><th class="px-4 py-2">${lang === "ta" ? "மதிப்பு" : "Value"}</th></tr></thead>
+        <tbody>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('regNo')}</td><td class="px-4 py-2">${m.regNo}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('name')}</td><td class="px-4 py-2">${m.name}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('mobile')}</td><td class="px-4 py-2">${m.mobile}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('plan')}</td><td class="px-4 py-2">${m.plan}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('date')}</td><td class="px-4 py-2">${m.date}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('currentExpiryDate')}</td><td class="px-4 py-2">${expiryText}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('feesPaid')}</td><td class="px-4 py-2 font-bold" style="color: ${statusColor};">${statusText}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('initialPaymentMethod')}</td><td class="px-4 py-2">${m.initialPaymentMethod}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('medical')}</td><td class="px-4 py-2">${m.medical}</td></tr>
+            <tr class="border-b"><td class="px-4 py-2 font-semibold">${getLabel('medicalDetails')}</td><td class="px-4 py-2 text-wrap">${m.medicalDetails || 'N/A'}</td></tr>
+        </tbody>
+    `;
+
+    document.getElementById('modalTitle').innerText = (lang === "ta" ? "உறுப்பினர் விவரங்கள்: " : "Member Details: ") + m.name;
+    modalPhoto.src = m.photo || 'https://placehold.co/70x70/cccccc/333333?text=N/A';
+    detailTable.innerHTML = tableContent;
+    document.getElementById('memberModal').style.display = 'flex';
+}
+
+// --- FEE UPDATE LOGIC ---
+
+/**
+ * Open the Fee Update Modal for a specific member.
+ * @param {number} id - Member ID.
+ */
+function showFeeUpdateModal(id) {
+    const m = members.find(x => x.id === id);
+    if (!m) return;
+    
+    document.getElementById('feeMemberId').value = m.id;
+    document.getElementById('feeMemberName').innerText = m.name;
+    document.getElementById('feeMemberPlan').innerText = `${lang === "ta" ? "தேர்ந்தெடுக்கப்பட்ட திட்டம்" : "Selected Plan"}: ${m.plan}`;
+    
+    // Reset form fields
+    document.getElementById('feeAmount').value = '';
+    document.getElementById('feePlanDuration').value = '';
+    document.getElementById('feePaymentMethod').value = '';
+
+    // Populate history
+    const historyList = document.getElementById('feeHistoryList');
+    historyList.innerHTML = '';
+    if (m.feesHistory && m.feesHistory.length > 0) {
+        m.feesHistory.reverse().forEach(entry => {
+            const listItem = document.createElement('li');
+            listItem.className = 'text-sm text-gray-700 border-b border-gray-200 py-1';
+            listItem.innerHTML = `<strong>₹${entry.amount}</strong> (${entry.duration}) - ${entry.method} <br> <span class="text-xs text-gray-500">${entry.date} - ${lang === "ta" ? "காலாவதி" : "Expires"}: ${entry.expiry}</span>`;
+            historyList.appendChild(listItem);
+        });
+    } else {
+        historyList.innerHTML = `<li class="text-sm text-gray-500">${lang === "ta" ? "கட்டண வரலாறு இல்லை" : "No Fee History"}</li>`;
+    }
+
+    document.getElementById('feeUpdateModal').style.display = 'flex';
+}
+
+/**
+ * Saves the fee payment and updates member's expiry date and history.
+ */
+function saveFeeUpdate() {
+    const memberId = document.getElementById('feeMemberId').value;
+    const amount = parseFloat(document.getElementById('feeAmount').value);
+    const duration = document.getElementById('feePlanDuration').value;
+    const method = document.getElementById('feePaymentMethod').value;
+    const today = new Date().toISOString().split('T')[0];
+
+    if (isNaN(amount) || amount <= 0 || !duration || !method) {
+        displayMessage(lang === "ta" ? "⚠️ தொகை, கால அளவு மற்றும் கட்டண முறையை நிரப்பவும்." : "⚠️ Please fill in Amount, Duration, and Payment Method.");
+        return;
+    }
+
+    let memberIndex = members.findIndex(m => m.id == memberId);
+    if (memberIndex === -1) return;
+
+    let member = members[memberIndex];
+    let newExpiryDate;
+    let startDateForCalculation;
+
+    // 1. Determine the date to start the new plan from
+    // If the previous plan is still active, the new plan starts from the day after expiry.
+    // Otherwise, the new plan starts from today.
+    const todayString = new Date().toISOString().split('T')[0];
+    if (member.currentExpiryDate && member.currentExpiryDate >= todayString) {
+        // Start date is the day AFTER the current expiry date
+        let expiryDateObj = new Date(member.currentExpiryDate + 'T00:00:00');
+        expiryDateObj.setDate(expiryDateObj.getDate() + 1);
+        startDateForCalculation = expiryDateObj.toISOString().split('T')[0];
+    } else {
+        // Start date is today (or the date of payment)
+        startDateForCalculation = today;
+    }
+
+    // 2. Calculate the new Expiry Date
+    newExpiryDate = calculateExpiryDate(startDateForCalculation, duration);
+    
+    // 3. Create Fee History Entry
+    const newEntry = {
+        amount: amount.toFixed(2),
+        duration: duration,
+        method: method,
+        date: today,
+        expiry: newExpiryDate
+    };
+
+    // 4. Update Member Object
+    member.currentExpiryDate = newExpiryDate;
+    member.feesPaid = lang === "ta" ? "கட்டப்பட்டது" : "Paid";
+    member.feesHistory.push(newEntry);
+    
+    // 5. Save to LocalStorage
+    members[memberIndex] = member;
+    localStorage.setItem("members", JSON.stringify(members));
+
+    // 6. Close Modal and Reload
+    closeModal('feeUpdateModal');
+    displayMessage(lang === "ta" ? `✅ ${member.name} க்கு கட்டணம் வெற்றிகரமாக புதுப்பிக்கப்பட்டது. காலாவதி: ${newExpiryDate}` : `✅ Fee updated successfully for ${member.name}. Expires: ${newExpiryDate}`);
+    loadMembers();
+}
+
+
+// Load and render members data
+function loadMembers(){
+    members = JSON.parse(localStorage.getItem("members")) || [];
+    let dataChanged = false;
+    
+    // 1. Automatic Reset Check and Update in LocalStorage
+    members.forEach(m => {
+        if (checkAndResetFees(m)) {
+            dataChanged = true;
+        }
+    });
+
+    if (dataChanged) {
+        localStorage.setItem("members", JSON.stringify(members));
+    }
+
+    // Determine which page is active and which search term to use
+    let activeTable, searchTerm, isFeePage;
+    if (!document.getElementById('adminPage').classList.contains('hidden')) {
+        activeTable = document.getElementById('memberTable');
+        searchTerm = document.getElementById('memberSearchInput').value.toLowerCase();
+        isFeePage = false;
+    } else if (!document.getElementById('feePage').classList.contains('hidden')) {
+        activeTable = document.getElementById('feeTable');
+        searchTerm = document.getElementById('feeSearchInput').value.toLowerCase();
+        isFeePage = true;
+    } else {
+        // Not on admin or fee page
+        return; 
+    }
+
+    // 2. Filter Members
+    const filteredMembers = members.filter(m => 
+        m.regNo.toLowerCase().includes(searchTerm) ||
+        m.name.toLowerCase().includes(searchTerm) ||
+        m.mobile.includes(searchTerm)
+    ).sort((a, b) => b.id - a.id); // Sort by latest registered first
+
+    // 3. Render Table
+    let tableHTML = "";
+    if (isFeePage) {
+        // FEE DETAILS TABLE
+        tableHTML = `
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="p-3">Reg.No</th>
+                    <th class="p-3">${lang === "ta" ? "பெயர்" : "Name"}</th>
+                    <th class="p-3">${lang === "ta" ? "திட்டம்" : "Plan"}</th>
+                    <th class="p-3">${lang === "ta" ? "காலாவதி தேதி" : "Expiry Date"}</th>
+                    <th class="p-3">${lang === "ta" ? "நிலை" : "Status"}</th>
+                    <th class="p-3">${lang === "ta" ? "செயல்" : "Action"}</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+        filteredMembers.forEach(m => {
+            const statusText = m.feesPaid;
+            let statusColor = 'bg-red-200 text-red-800';
+            if (statusText.includes(lang === "ta" ? "கட்டப்பட்டது" : "Paid")) {
+                statusColor = 'bg-green-200 text-green-800';
+            } else if (statusText.includes("Time Over") || statusText.includes("முடிந்தது")) {
+                statusColor = 'bg-yellow-200 text-yellow-800';
+            }
+            
+            tableHTML += `
+                <tr class="hover:bg-gray-100 border-b">
+                    <td class="p-3">${m.regNo}</td>
+                    <td class="p-3">${m.name}</td>
+                    <td class="p-3">${m.plan}</td>
+                    <td class="p-3">${m.currentExpiryDate || 'N/A'}</td>
+                    <td class="p-3"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusColor}">${statusText}</span></td>
+                    <td class="p-3">
+                        <button onclick="showFeeUpdateModal(${m.id})" class="action-btn bg-purple-500 hover:bg-purple-600 text-white">${lang === "ta" ? "புதுப்பி" : "Update"}</button>
+                    </td>
+                </tr>
+            `;
+        });
+    } else {
+        // ADMIN MEMBER TABLE
+        tableHTML = `
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="p-3">Reg.No</th>
+                    <th class="p-3">${lang === "ta" ? "பெயர்" : "Name"}</th>
+                    <th class="p-3">${lang === "ta" ? "மொபைல்" : "Mobile"}</th>
+                    <th class="p-3">${lang === "ta" ? "செயல்" : "Action"}</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+        filteredMembers.forEach(m => {
+            tableHTML += `
+                <tr class="hover:bg-gray-100 border-b">
+                    <td class="p-3">${m.regNo}</td>
+                    <td class="p-3">${m.name}</td>
+                    <td class="p-3">${m.mobile}</td>
+                    <td class="p-3 space-x-1">
+                        <button onclick="showMember(${m.id})" class="action-btn bg-blue-500 hover:bg-blue-600 text-white">👁️</button>
+                        <button onclick="editMember(${m.id})" class="action-btn bg-yellow-500 hover:bg-yellow-600 text-white">📝</button>
+                        <button onclick="removeMember(${m.id})" class="action-btn bg-red-500 hover:bg-red-600 text-white">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    tableHTML += `</tbody>`;
+    activeTable.innerHTML = tableHTML;
+}
+
+// Initial setup on load
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if initial members data exists, if not, create an empty array
+    if (!localStorage.getItem("members")) {
+        localStorage.setItem("members", JSON.stringify([]));
+    }
+    // Load existing members into the global variable
+    members = JSON.parse(localStorage.getItem("members")) || [];
+    // Initialize the language and UI components
+    updateLanguage();
+});
+
+</script>
+</body>
+</html>
